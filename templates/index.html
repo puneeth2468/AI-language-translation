@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Language Translator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🌍 AI Language Translator</h1>
+
+        <div class="translator-box">
+            
+            <div class="input-section">
+                <label>Enter Text</label>
+                <textarea id="inputText" placeholder="Type text here..."></textarea>
+
+                <select id="sourceLang">
+                    <option>English</option>
+                    <option>Hindi</option>
+                    <option>Telugu</option>
+                    <option>Spanish</option>
+                    <option>French</option>
+                </select>
+            </div>
+
+            <div class="arrow">⇄</div>
+
+            <div class="output-section">
+                <label>Translated Text</label>
+                <textarea id="outputText" placeholder="Translation will appear here..." readonly></textarea>
+
+                <select id="targetLang">
+                    <option>Hindi</option>
+                    <option>English</option>
+                    <option>Telugu</option>
+                    <option>Spanish</option>
+                    <option>French</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="translate-btn">Translate</button>
+    </div>
+
+    <!-- ✅ JavaScript -->
+    <script>
+        document.querySelector(".translate-btn").addEventListener("click", async function () {
+
+            const text = document.getElementById("inputText").value;
+            const source = document.getElementById("sourceLang").value;
+            const target = document.getElementById("targetLang").value;
+
+            if (!text) {
+                alert("Please enter text to translate.");
+                return;
+            }
+
+            try {
+                const response = await fetch("/translate", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        source: source,
+                        target: target
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.translated_text) {
+                    document.getElementById("outputText").value = data.translated_text;
+                } else {
+                    document.getElementById("outputText").value = "Translation failed.";
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Something went wrong!");
+            }
+
+        });
+    </script>
+
+</body>
+</html>
